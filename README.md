@@ -41,6 +41,7 @@ El equipo reporta que ya implementó la base de datos en Supabase con PostgreSQL
 | --- | --- |
 | Jorge Daniel Vasquez Maradiaga | 2023110124 |
 | Gahel Gamaliel Gallo Garay | 2023110137 |
+| Jorge Daniel Munguia Amador | 2023120238 |
 
 ## Instrucciones para ejecutar el proyecto
 
