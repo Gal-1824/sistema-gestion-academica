@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ titulo }}</h1>
+<div class="tarjeta">
+  <p>Aquí se mostrará el reporte.</p>
+  <a class="btn gris" href="{% url 'dashboard' %}">Volver al panel</a>
+</div>
+{% endblock %}

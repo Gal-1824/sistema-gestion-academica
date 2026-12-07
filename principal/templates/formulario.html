@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{% if editando %}Editar{% else %}Nuevo{% endif %}: {{ titulo }}</h1>
+<div class="tarjeta">
+  <form method="post">{% csrf_token %}
+    <p>Aquí irán los campos del formulario.</p>
+    <button class="btn" type="submit">Guardar</button>
+    <a class="btn gris" href="{% url 'lista' seccion %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

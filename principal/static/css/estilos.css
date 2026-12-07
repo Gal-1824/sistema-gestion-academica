@@ -1,0 +1,162 @@
+:root {
+  --azul: #1e3a5f;
+  --azul-claro: #2c5282;
+  --gris: #6b7785;
+  --fondo: #f4f6f8;
+  --borde: #dde3ea;
+  --texto: #222;
+}
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+h1 {
+  margin-top: 0;
+  color: var(--azul);
+}
+
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  flex-shrink: 0;
+  width: 230px;
+  padding: 1rem;
+  background: var(--azul);
+  color: #fff;
+}
+
+.sidebar h2 {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+}
+
+.sidebar a {
+  display: block;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  color: #dbe7f5;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.sidebar a:hover {
+  background: var(--azul-claro);
+  color: #fff;
+}
+
+.sidebar small {
+  display: block;
+  margin: 1rem 0.6rem 0.3rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.contenido {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+
+.btn {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--azul);
+  color: #fff;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--azul-claro);
+}
+
+.btn.gris {
+  background: var(--gris);
+}
+
+
+.tarjeta {
+  max-width: 640px;
+  margin-bottom: 1rem;
+  padding: 1.2rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  padding: 1.2rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--azul);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+
+label {
+  display: block;
+  margin: 0.8rem 0 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #c5ced8;
+  border-radius: 6px;
+  font: inherit;
+}
+
+
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    width: 100%;
+  }
+
+  .sidebar h2,
+  .sidebar small {
+    width: 100%;
+    margin: 0.2rem 0;
+  }
+
+  .contenido {
+    padding: 1rem;
+  }
+}
