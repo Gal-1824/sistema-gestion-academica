@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Panel del administrador</h1>
+<div class="tarjetas">
+  {% for clave, nombre in secciones.items %}
+    <a class="stat" href="{% url 'lista' clave %}">{{ nombre }}</a>
+  {% endfor %}
+  {% for clave, nombre in reportes.items %}
+    <a class="stat" href="{% url 'reporte' clave %}">{{ nombre }}</a>
+  {% endfor %}
+</div>
+{% endblock %}

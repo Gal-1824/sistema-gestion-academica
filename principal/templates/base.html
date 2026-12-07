@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de Gestión Académica</title>
+  <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Gestión Académica</h2>
+    <a href="{% url 'dashboard' %}">Panel del administrador</a>
+    <small>Catálogo</small>
+    <a href="{% url 'lista' 'facultades' %}">Facultades</a>
+    <a href="{% url 'lista' 'carreras' %}">Carreras</a>
+    <a href="{% url 'lista' 'asignaturas' %}">Asignaturas</a>
+    <a href="{% url 'lista' 'plan-estudio' %}">Plan de estudio</a>
+    <small>Personas</small>
+    <a href="{% url 'lista' 'estudiantes' %}">Estudiantes</a>
+    <a href="{% url 'lista' 'docentes' %}">Docentes</a>
+    <small>Planificación</small>
+    <a href="{% url 'lista' 'periodos' %}">Períodos</a>
+    <a href="{% url 'lista' 'secciones' %}">Secciones</a>
+    <a href="{% url 'lista' 'matriculas' %}">Matrícula</a>
+    <a href="{% url 'lista' 'calificaciones' %}">Calificaciones</a>
+    <small>Reportes</small>
+    <a href="{% url 'reporte' 'historial' %}">Historial del estudiante</a>
+    <a href="{% url 'reporte' 'matriculados' %}">Matriculados por sección</a>
+    <a href="{% url 'reporte' 'rendimiento' %}">Rendimiento por período</a>
+  </aside>
+  <main class="contenido">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

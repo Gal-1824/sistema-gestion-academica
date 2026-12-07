@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ titulo }}</h1>
+<div class="tarjeta">
+  <p>Aquí se mostrará el listado de {{ titulo|lower }}.</p>
+  <a class="btn" href="{% url 'crear' seccion %}">Nuevo registro</a>
+  <a class="btn gris" href="{% url 'editar' seccion 1 %}">Editar (ejemplo)</a>
+</div>
+{% endblock %}
