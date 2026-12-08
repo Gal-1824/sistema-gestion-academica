@@ -31,7 +31,14 @@
     <a href="{% url 'reporte' 'rendimiento' %}">Rendimiento por período</a>
   </aside>
   <main class="contenido">
-    {% block content %}{% endblock %}
+          {% if messages %}
+            <div class="mensajes">
+              {% for message in messages %}
+                <div class="mensaje">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% block content %}{% endblock %}
   </main>
 </div>
 </body>

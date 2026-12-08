@@ -1,0 +1,76 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="encabezado">
+    <div>
+        <h1>Facultades</h1>
+        <p>Administración de las facultades registradas en el sistema.</p>
+    </div>
+
+    <a href="{% url 'facultades_crear' %}" class="btn">
+        + Nueva facultad
+    </a>
+</div>
+
+<div class="tabla-contenedor">
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Decano</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for facultad in facultades %}
+            <tr>
+                <td>{{ facultad.codigo }}</td>
+                <td>{{ facultad.nombre }}</td>
+                <td>{{ facultad.decano|default:"No asignado" }}</td>
+
+                <td>
+                    {% if facultad.estado == 'activo' %}
+                        <span class="estado activo">Activo</span>
+                    {% else %}
+                        <span class="estado inactivo">Inactivo</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <div class="acciones">
+                        <a href="{% url 'facultades_editar' facultad.pk %}"
+                           class="btn">
+                            Editar
+                        </a>
+
+                        {% if facultad.estado == 'activo' %}
+                        <form method="post"
+                              action="{% url 'facultades_desactivar' facultad.pk %}"
+                              onsubmit="return confirm('¿Estás seguro de desactivar esta facultad?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn rojo">
+                                Desactivar
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="5">
+                    No hay facultades registradas.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

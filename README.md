@@ -31,9 +31,63 @@ Desarrollar una aplicación web que permita gestionar de forma segura y ordenada
 | Control de versiones | Git + GitHub |
 | Despliegue | Render |
 
+## Arquitectura general del sistema
+
+La aplicación utiliza una arquitectura cliente-servidor. El usuario interactúa con el sistema desde un navegador web mediante las plantillas HTML y los estilos CSS. Django procesa las solicitudes y ejecuta la lógica de la aplicación, mientras que Supabase proporciona la base de datos PostgreSQL donde se almacena la información.
+
+El flujo general de comunicación es el siguiente:
+
+    Usuario
+       |
+       v
+    Navegador web
+       |
+       v
+    Frontend (HTML / CSS)
+       |
+       v
+    Backend (Python + Django)
+       |
+       v
+    Supabase (PostgreSQL)
+
 ## Estado actual del proyecto
 
-El equipo reporta que ya implementó la base de datos en Supabase con PostgreSQL y datos de prueba. El archivo SQL incluido reproduce el esquema de 11 tablas sin registros. La carpeta del proyecto incluye la estructura inicial y las reglas de Git para excluir archivos sensibles y temporales. La aplicación Django, su conexión a Supabase y el despliegue en Render corresponden a etapas posteriores.
+El equipo implementó la base de datos en Supabase con PostgreSQL y un esquema de 11 tablas. La aplicación Django ya se encuentra configurada y conectada correctamente a esta base de datos.
+
+Actualmente, el proyecto cuenta con:
+
+- Proyecto Django configurado y ejecutándose localmente.
+- Conexión funcional entre Django y Supabase.
+- Modelos Django generados a partir de las tablas existentes.
+- Panel principal del administrador.
+- Navegación entre los módulos contemplados en el sistema.
+- CRUD de Facultades con operaciones de creación, consulta, edición y desactivación lógica de registros.
+- Plantillas HTML y estilos CSS iniciales.
+
+El resto de los módulos y reportes forman parte del alcance previsto para el desarrollo. El despliegue en Render se encuentra pendiente.
+
+## Base de datos
+
+La base de datos utiliza PostgreSQL y está alojada en Supabase. El esquema contempla las siguientes 11 tablas:
+
+- usuarios
+- facultades
+- carreras
+- asignaturas
+- plan_estudio
+- estudiantes
+- docentes
+- periodos_academicos
+- secciones
+- matriculas
+- calificaciones
+
+Django se conecta a la base de datos mediante la variable de entorno `DATABASE_URL`, definida en el archivo `.env`.
+
+Los modelos generados a partir de las tablas existentes utilizan `managed=False`. Esto permite que Django consulte y manipule los registros sin administrar la estructura de esas tablas mediante migraciones.
+
+**Importante:** no se debe ejecutar `python manage.py migrate` para crear o modificar las tablas existentes de Supabase. La estructura de la base de datos se administra directamente en Supabase.
 
 ## Integrantes
 
@@ -46,27 +100,65 @@ El equipo reporta que ya implementó la base de datos en Supabase con PostgreSQL
 
 ## Instrucciones para ejecutar el proyecto
 
-### Etapa actual
+### 1. Clonar el repositorio
 
-1. Cloná el repositorio con `git clone https://github.com/Gal-1824/sistema-gestion-academica.git` y entrá en la carpeta con `cd sistema-gestion-academica`.
-2. Si ya tenés la base de la Actividad 3.1, abrí el editor SQL de ese proyecto en Supabase. Para crear una copia en una base vacía, ejecutá primero `database/esquema.sql` una sola vez.
-3. Ejecutá `database/verificar.sql`. El resultado esperado es una lista con los nombres de las 11 tablas.
+Cloná el repositorio con el siguiente comando y entrá en la carpeta del proyecto:
 
-### Próxima etapa con Django
-
-Cuando estén disponibles `manage.py`, `requirements.txt` y `.env.example`, abrí PowerShell en la carpeta que contiene esos archivos y ejecutá:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+```bash
+git clone https://github.com/Gal-1824/sistema-gestion-academica.git
+cd sistema-gestion-academica
 ```
 
-Completá en `.env` la clave de Django y las variables de conexión a la base de desarrollo. Después ejecutá:
+### 2. Crear y activar el entorno virtual
+
+En Windows, abrí PowerShell en la carpeta del proyecto y ejecutá:
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py runserver
+py -m venv venv
+venv\Scripts\activate
+```
+
+### 3. Instalar las dependencias
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 4. Configurar las variables de entorno
+
+Creá un archivo `.env` en la carpeta principal del proyecto, tomando como referencia `.env.example`.
+
+Configurá las siguientes variables con los valores correspondientes:
+
+```env
+SECRET_KEY=tu_clave_secreta
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+DATABASE_URL=postgresql://usuario:contrasena@host:5432/postgres
+```
+
+Los datos de conexión deben obtenerse desde la configuración del proyecto correspondiente en Supabase. No compartas ni subas el archivo `.env` al repositorio, ya que contiene información sensible.
+
+### 5. Ejecutar el servidor de desarrollo
+
+```powershell
+python manage.py runserver
 ```
 
 Abrí http://127.0.0.1:8000/ en tu navegador.
+
+**Nota:** las tablas utilizadas por la aplicación ya existen en Supabase y los modelos están configurados con `managed=False`. Por esta razón, no es necesario ejecutar `python manage.py migrate` para crear esas tablas.
+
+## Repositorio de GitHub
+
+El código fuente del proyecto se encuentra disponible en:
+
+https://github.com/Gal-1824/sistema-gestion-academica
+
+## Aplicación publicada
+
+**Plataforma prevista:** Render.
+
+**Estado:** pendiente de despliegue.
+
+**URL de la aplicación:** se agregará cuando el despliegue se haya completado y verificado correctamente.

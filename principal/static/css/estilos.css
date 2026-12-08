@@ -160,3 +160,147 @@ input {
     padding: 1rem;
   }
 }
+
+
+/* Encabezados de las páginas */
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+/* Tablas */
+.tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th,
+td {
+  padding: 0.85rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+th {
+  background: #edf2f7;
+  color: var(--azul);
+  font-weight: 600;
+}
+
+tr:hover td {
+  background: #f8fafc;
+}
+
+/* Formularios */
+.campo {
+  margin-bottom: 1rem;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid #c5ced8;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--azul-claro);
+  box-shadow: 0 0 0 2px rgb(44 82 130 / 12%);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn.rojo {
+  background: #b42318;
+}
+
+.btn.rojo:hover {
+  background: #8f1c13;
+}
+
+/* Estados */
+.estado {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.estado.activo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.estado.inactivo {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Mensajes */
+.mensajes {
+  margin-bottom: 1rem;
+}
+
+.mensaje {
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 6px;
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+/* Errores */
+.error {
+  color: #b42318;
+  font-size: 0.85rem;
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 768px) {
+  .encabezado {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tarjeta {
+    max-width: 100%;
+  }
+}
+
+.texto-ayuda {
+    color: var(--gris);
+    font-size: .85rem;
+    margin-bottom: 1rem;
+}
+
+.campo textarea {
+    width: 100%;
+}
