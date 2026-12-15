@@ -1,8 +1,15 @@
-from django.http import Http404
-from django.shortcuts import render, redirect
+from django import forms
 from django.contrib import messages
-from django.shortcuts import render, redirect, get_object_or_404
-from .models import Facultades
+from django.core.paginator import Paginator
+from django.db import IntegrityError, models
+from django.db.models import Q
+from django.forms import modelform_factory
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .models import (Asignaturas, Calificaciones, Carreras, Docentes, Estudiantes,
+                     Facultades, Matriculas, PeriodosAcademicos, PlanEstudio, Secciones)
 
 SECCIONES = {
     'facultades': 'Facultades',
@@ -23,24 +30,107 @@ REPORTES = {
     'rendimiento': 'Rendimiento por período',
 }
 
+MODELOS = {
+    'facultades': Facultades, 'carreras': Carreras, 'asignaturas': Asignaturas,
+    'plan-estudio': PlanEstudio, 'estudiantes': Estudiantes, 'docentes': Docentes,
+    'periodos': PeriodosAcademicos, 'secciones': Secciones,
+    'matriculas': Matriculas, 'calificaciones': Calificaciones,
+}
+
+# Campos que se llenan solos y no se muestran en el formulario
+OCULTOS = ['fecha_matricula', 'fecha_registro']
+
+# Valor de "estado" al dar de baja (por defecto 'inactivo')
+ESTADO_BAJA = {'matriculas': 'retirada', 'periodos': 'cerrado'}
+
+
+def _404():
+    raise Http404
+
+
+def _form_class(modelo):
+    def campo(f, **kwargs):
+        if isinstance(f, models.DateField) and not isinstance(f, models.DateTimeField):
+            kwargs['widget'] = forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
+        return f.formfield(**kwargs)
+
+    excluir = [f.name for f in modelo._meta.fields if f.name in OCULTOS]
+    return modelform_factory(modelo, exclude=excluir, formfield_callback=campo)
+
 
 def dashboard(request):
     return render(request, 'dashboard.html', {'secciones': SECCIONES, 'reportes': REPORTES})
 
 
 def lista(request, seccion):
-    if seccion not in SECCIONES:
-        raise Http404
-    return render(request, 'lista.html', {'seccion': seccion, 'titulo': SECCIONES[seccion]})
+    modelo = MODELOS.get(seccion) or _404()
+    campos = modelo._meta.fields[1:7]  # primeras columnas del modelo
+
+    qs = modelo.objects.all().order_by('pk')
+    relaciones = [f.name for f in campos if f.is_relation]
+    if relaciones:
+        qs = qs.select_related(*relaciones)
+
+    q = request.GET.get('q', '').strip()
+    if q:
+        condicion = Q()
+        for f in campos:
+            if isinstance(f, (models.CharField, models.TextField)):
+                condicion |= Q(**{f'{f.name}__icontains': q})
+        qs = qs.filter(condicion)
+
+    page = Paginator(qs, 15).get_page(request.GET.get('page'))
+
+    filas = []
+    for obj in page:
+        celdas = []
+        for f in campos:
+            valor = getattr(obj, f'get_{f.name}_display')() if f.choices else getattr(obj, f.name)
+            celdas.append('—' if valor in (None, '') else valor)
+        filas.append({'pk': obj.pk, 'celdas': celdas})
+
+    return render(request, 'lista.html', {
+        'seccion': seccion,
+        'titulo': SECCIONES[seccion],
+        'q': q,
+        'page': page,
+        'columnas': [f.verbose_name.capitalize() for f in campos],
+        'filas': filas,
+    })
 
 
 def formulario(request, seccion, pk=None):
-    if seccion not in SECCIONES:
-        raise Http404
-    if request.method == 'POST':
+    modelo = MODELOS.get(seccion) or _404()
+    obj = get_object_or_404(modelo, pk=pk) if pk else None
+    form = _form_class(modelo)(request.POST or None, instance=obj)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Registro guardado correctamente.')
         return redirect('lista', seccion=seccion)
-    return render(request, 'formulario.html',
-                  {'seccion': seccion, 'titulo': SECCIONES[seccion], 'editando': bool(pk)})
+
+    return render(request, 'formulario.html', {
+        'seccion': seccion,
+        'titulo': SECCIONES[seccion],
+        'form': form,
+        'editando': bool(pk),
+    })
+
+
+@require_POST
+def baja(request, seccion, pk):
+    modelo = MODELOS.get(seccion) or _404()
+    obj = get_object_or_404(modelo, pk=pk)
+    try:
+        if hasattr(obj, 'estado'):
+            obj.estado = ESTADO_BAJA.get(seccion, 'inactivo')
+            obj.save(update_fields=['estado'])
+        else:
+            obj.delete()
+        messages.success(request, 'Operación realizada correctamente.')
+    except IntegrityError:
+        messages.error(request, 'No se puede eliminar: tiene datos relacionados.')
+    return redirect('lista', seccion=seccion)
 
 
 def reporte(request, nombre):
@@ -51,10 +141,7 @@ def reporte(request, nombre):
 
 def facultades_lista(request):
     facultades = Facultades.objects.all().order_by('id_facultad')
-
-    return render(request, 'facultades/lista.html', {
-        'facultades': facultades
-    })
+    return render(request, 'facultades/lista.html', {'facultades': facultades})
 
 
 def facultades_crear(request):
@@ -83,13 +170,10 @@ def facultades_crear(request):
             descripcion=descripcion or None,
             estado='activo'
         )
-
         messages.success(request, 'Facultad registrada correctamente.')
         return redirect('facultades_lista')
 
-    return render(request, 'facultades/formulario.html', {
-        'editando': False
-    })
+    return render(request, 'facultades/formulario.html', {'editando': False})
 
 
 def facultades_editar(request, pk):

@@ -304,3 +304,6 @@ select:focus {
 .campo textarea {
     width: 100%;
 }
+
+.errorlist { color: #b42318; list-style: none; padding: 0; margin: .3rem 0 0; font-size: .85rem; }
+input[type="checkbox"] { width: auto; }
