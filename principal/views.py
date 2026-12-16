@@ -7,6 +7,10 @@ from django.forms import modelform_factory
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.hashers import check_password
+from .models import Usuarios
+from functools import wraps
 
 from .models import (Asignaturas, Calificaciones, Carreras, Docentes, Estudiantes,
                      Facultades, Matriculas, PeriodosAcademicos, PlanEstudio, Secciones)
@@ -44,6 +48,16 @@ OCULTOS = ['fecha_matricula', 'fecha_registro']
 ESTADO_BAJA = {'matriculas': 'retirada', 'periodos': 'cerrado'}
 
 
+def requiere_login(vista):
+    @wraps(vista)
+    def verificar_sesion(request, *args, **kwargs):
+        if not request.session.get('usuario_id'):
+            return redirect('login')
+
+        return vista(request, *args, **kwargs)
+
+    return verificar_sesion
+
 def _404():
     raise Http404
 
@@ -57,11 +71,11 @@ def _form_class(modelo):
     excluir = [f.name for f in modelo._meta.fields if f.name in OCULTOS]
     return modelform_factory(modelo, exclude=excluir, formfield_callback=campo)
 
-
+@requiere_login
 def dashboard(request):
     return render(request, 'dashboard.html', {'secciones': SECCIONES, 'reportes': REPORTES})
 
-
+@requiere_login
 def lista(request, seccion):
     modelo = MODELOS.get(seccion) or _404()
     campos = modelo._meta.fields[1:7]  # primeras columnas del modelo
@@ -98,7 +112,7 @@ def lista(request, seccion):
         'filas': filas,
     })
 
-
+@requiere_login
 def formulario(request, seccion, pk=None):
     modelo = MODELOS.get(seccion) or _404()
     obj = get_object_or_404(modelo, pk=pk) if pk else None
@@ -116,7 +130,7 @@ def formulario(request, seccion, pk=None):
         'editando': bool(pk),
     })
 
-
+@requiere_login
 @require_POST
 def baja(request, seccion, pk):
     modelo = MODELOS.get(seccion) or _404()
@@ -132,18 +146,18 @@ def baja(request, seccion, pk):
         messages.error(request, 'No se puede eliminar: tiene datos relacionados.')
     return redirect('lista', seccion=seccion)
 
-
+@requiere_login
 def reporte(request, nombre):
     if nombre not in REPORTES:
         raise Http404
     return render(request, 'reporte.html', {'titulo': REPORTES[nombre]})
 
-
+@requiere_login
 def facultades_lista(request):
     facultades = Facultades.objects.all().order_by('id_facultad')
     return render(request, 'facultades/lista.html', {'facultades': facultades})
 
-
+@requiere_login
 def facultades_crear(request):
     if request.method == 'POST':
         codigo = request.POST.get('codigo', '').strip()
@@ -175,7 +189,7 @@ def facultades_crear(request):
 
     return render(request, 'facultades/formulario.html', {'editando': False})
 
-
+@requiere_login
 def facultades_editar(request, pk):
     facultad = get_object_or_404(Facultades, pk=pk)
 
@@ -211,7 +225,7 @@ def facultades_editar(request, pk):
         'editando': True
     })
 
-
+@requiere_login
 def facultades_desactivar(request, pk):
     facultad = get_object_or_404(Facultades, pk=pk)
 
@@ -221,3 +235,45 @@ def facultades_desactivar(request, pk):
         messages.success(request, 'Facultad desactivada correctamente.')
 
     return redirect('facultades_lista')
+
+
+def iniciar_sesion(request):
+    if request.session.get('usuario_id'):
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        nombre_usuario = request.POST.get('nombre_usuario', '').strip()
+        contrasena = request.POST.get('contrasena', '')
+
+        try:
+            usuario = Usuarios.objects.get(
+                nombre_usuario=nombre_usuario
+            )
+
+            if usuario.activo and check_password(
+                contrasena,
+                usuario.contrasena
+            ):
+                request.session.cycle_key()
+
+                request.session['usuario_id'] = usuario.id_usuario
+                request.session['nombre_usuario'] = usuario.nombre_usuario
+                request.session['rol'] = usuario.rol
+
+                return redirect('dashboard')
+
+        except Usuarios.DoesNotExist:
+            pass
+
+        messages.error(
+            request,
+            'Usuario o contraseña incorrectos.'
+        )
+
+    return render(request, 'login.html')
+
+
+@require_POST
+def cerrar_sesion(request):
+    request.session.flush()
+    return redirect('login')

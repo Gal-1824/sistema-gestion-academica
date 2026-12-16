@@ -1,25 +1,69 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Iniciar sesión</title>
-  <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión | Gestión Académica</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
 </head>
-<body>
-<div class="login">
-  <div class="tarjeta">
-    <h1>Iniciar sesión</h1>
-    <form method="post">{% csrf_token %}
-      <label for="usuario">Nombre de usuario</label>
-      <input id="usuario" name="usuario" required>
-      <label for="contrasena">Contraseña</label>
-      <input id="contrasena" name="contrasena" type="password" required>
-      <br><br>
-      <button class="btn" type="submit">Entrar</button>
-    </form>
-  </div>
-</div>
+<body class="login-body">
+
+    <div class="login-contenedor">
+        <div class="login-tarjeta">
+
+            <div class="login-encabezado">
+                <div class="login-icono">GA</div>
+                <h1>Gestión Académica</h1>
+                <p>Ingresa tus credenciales para continuar</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="login-error">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" class="login-formulario">
+                {% csrf_token %}
+
+                <div class="campo">
+                    <label for="nombre_usuario">Nombre de usuario</label>
+                    <input
+                        type="text"
+                        id="nombre_usuario"
+                        name="nombre_usuario"
+                        placeholder="Ingresa tu usuario"
+                        maxlength="50"
+                        autocomplete="username"
+                        required>
+                </div>
+
+                <div class="campo">
+                    <label for="contrasena">Contraseña</label>
+                    <input
+                        type="password"
+                        id="contrasena"
+                        name="contrasena"
+                        placeholder="Ingresa tu contraseña"
+                        autocomplete="current-password"
+                        required>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <div class="login-footer">
+                Sistema de Gestión Académica
+            </div>
+
+        </div>
+    </div>
+
 </body>
 </html>

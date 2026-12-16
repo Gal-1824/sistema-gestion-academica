@@ -29,6 +29,23 @@
     <a href="{% url 'reporte' 'historial' %}">Historial del estudiante</a>
     <a href="{% url 'reporte' 'matriculados' %}">Matriculados por sección</a>
     <a href="{% url 'reporte' 'rendimiento' %}">Rendimiento por período</a>
+
+    
+    <div class="sidebar-usuario">
+        <div class="usuario-info">
+            <strong>{{ request.session.nombre_usuario }}</strong>
+            <small>{{ request.session.rol|title }}</small>
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-cerrar">
+                Cerrar sesión
+            </button>
+        </form>
+    </div>
+
+
   </aside>
   <main class="contenido">
           {% if messages %}

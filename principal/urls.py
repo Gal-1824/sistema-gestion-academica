@@ -2,6 +2,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('login/', views.iniciar_sesion, name='login'),
+    path('logout/', views.cerrar_sesion, name='logout'),
+    
     path('', views.dashboard, name='dashboard'),
 
     path('facultades/', views.facultades_lista, name='facultades_lista'),
