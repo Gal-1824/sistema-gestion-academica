@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="historial-dashboard">
+  <div class="historial-encabezado">
+    <div>
+      <span class="historial-eyebrow">RENDIMIENTO ACADÉMICO</span>
+      <h1>Historial académico</h1>
+      <p>Consulta el avance, las calificaciones y el estado académico.</p>
+    </div>
+    <a class="btn gris" href="{% url 'dashboard' %}">Volver al panel</a>
+  </div>
+
+  {% if not es_estudiante %}
+  <form method="get" class="historial-busqueda">
+    <label for="numero_cuenta">Buscar por número de cuenta</label>
+    <div class="historial-busqueda-campos">
+      <input id="numero_cuenta" name="numero_cuenta"
+             value="{{ numero_cuenta }}"
+             placeholder="Ej. 2023110124" required>
+      <button class="btn" type="submit">Consultar historial</button>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if estudiante %}
+  <section class="historial-perfil">
+    <div class="historial-avatar">
+      {{ estudiante.nombres|first|upper }}{{ estudiante.apellidos|first|upper }}
+    </div>
+    <div class="historial-perfil-datos">
+      <h2>{{ estudiante.nombres }} {{ estudiante.apellidos }}</h2>
+      <p>{{ estudiante.id_carrera.nombre }}</p>
+      <span>Cuenta {{ estudiante.numero_cuenta }}</span>
+    </div>
+    <span class="historial-estado">
+      {{ estudiante.get_estado_display }}
+    </span>
+  </section>
+
+  <section class="historial-indicadores">
+    <article class="historial-indicador">
+      <span>Índice académico</span>
+      <strong>{{ estudiante.indice_academico|floatformat:2 }}</strong>
+      <small>Índice registrado</small>
+    </article>
+
+    <article class="historial-indicador">
+      <span>Asignaturas aprobadas</span>
+      <strong>{{ resumen.aprobadas }}</strong>
+      <small>Según el estado de matrícula</small>
+    </article>
+
+    <article class="historial-indicador">
+      <span>UV aprobadas</span>
+      <strong>{{ resumen.uv_aprobadas }}</strong>
+      <small>De {{ estudiante.id_carrera.total_uv }} UV</small>
+    </article>
+
+    <article class="historial-indicador">
+      <span>Promedio de notas finales</span>
+      <strong>{{ resumen.promedio_notas|default_if_none:'—' }}</strong>
+      <small>Solo notas registradas</small>
+    </article>
+  </section>
+
+  <section class="historial-progreso tarjeta">
+    <div class="historial-seccion-titulo">
+      <div>
+        <h2>Avance de carrera</h2>
+        <p>Unidades valorativas aprobadas del plan de estudios.</p>
+      </div>
+      <strong>{{ resumen.progreso_carrera }}%</strong>
+    </div>
+    <div class="historial-barra">
+      <span style="width: {{ resumen.progreso_carrera }}%"></span>
+    </div>
+  </section>
+
+  <section class="historial-grafica tarjeta">
+    <div class="historial-seccion-titulo">
+      <div>
+        <h2>Promedio por período</h2>
+        <p>Promedio de las notas finales registradas.</p>
+      </div>
+    </div>
+
+    {% for periodo in promedios_periodo %}
+      <div class="historial-periodo-fila">
+        <span>{{ periodo.nombre }}</span>
+        <div class="historial-barra historial-barra-periodo">
+          <span style="width: {{ periodo.porcentaje }}%"></span>
+        </div>
+        <strong>{{ periodo.promedio|floatformat:1 }}</strong>
+      </div>
+    {% empty %}
+      <p class="historial-vacio">Aún no hay notas finales para mostrar.</p>
+    {% endfor %}
+  </section>
+
+  <section class="historial-tabla tarjeta">
+    <div class="historial-seccion-titulo">
+      <div>
+        <h2>Detalle de asignaturas</h2>
+        <p>{{ resumen.materias }} asignatura(s) matriculada(s).</p>
+      </div>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Asignatura</th>
+            <th>Período</th>
+            <th>Docente</th>
+            <th>Parcial 1</th>
+            <th>Parcial 2</th>
+            <th>Examen final</th>
+            <th>Nota final</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fila in filas_historial %}
+          <tr>
+            <td><strong>{{ fila.asignatura }}</strong><br><small>{{ fila.codigo }}</small></td>
+            <td>{{ fila.periodo }}</td>
+            <td>{{ fila.docente }}</td>
+            <td>{{ fila.parcial_1|default_if_none:'—' }}</td>
+            <td>{{ fila.parcial_2|default_if_none:'—' }}</td>
+            <td>{{ fila.examen_final|default_if_none:'—' }}</td>
+            <td><strong>{{ fila.nota_final|default_if_none:'Pendiente' }}</strong></td>
+            <td>{{ fila.estado }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8">Este estudiante aún no tiene matrículas registradas.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% elif es_estudiante %}
+    <div class="historial-mensaje-vacio tarjeta">
+      No se encontró un registro asociado a esta cuenta.
+    </div>
+  {% else %}
+    <div class="historial-mensaje-vacio tarjeta">
+      Escribe un número de cuenta para consultar el historial.
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

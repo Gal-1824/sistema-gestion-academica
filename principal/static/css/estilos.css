@@ -460,3 +460,239 @@ input[type="checkbox"] { width: auto; }
     background: #fff;
     color: var(--azul);
 }
+/* Dashboard del historial académico */
+
+.historial-dashboard {
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+.historial-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+}
+
+.historial-eyebrow {
+    color: var(--azul-claro);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.historial-encabezado h1 {
+    margin: .35rem 0;
+}
+
+.historial-encabezado p,
+.historial-seccion-titulo p {
+    margin: 0;
+    color: var(--gris);
+}
+
+.historial-busqueda,
+.historial-perfil,
+.historial-indicador {
+    padding: 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.historial-busqueda {
+    margin-bottom: 1rem;
+}
+
+.historial-busqueda label {
+    margin-top: 0;
+}
+
+.historial-busqueda-campos {
+    display: flex;
+    gap: .7rem;
+}
+
+.historial-busqueda-campos input {
+    max-width: 340px;
+}
+
+.historial-perfil {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.historial-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #e7eef7;
+    color: var(--azul);
+    font-weight: 700;
+}
+
+.historial-perfil-datos {
+    flex: 1;
+}
+
+.historial-perfil-datos h2 {
+    margin: 0 0 .2rem;
+    color: var(--azul);
+    font-size: 1.15rem;
+}
+
+.historial-perfil-datos p {
+    margin: 0 0 .25rem;
+}
+
+.historial-perfil-datos span,
+.historial-tabla small {
+    color: var(--gris);
+    font-size: .85rem;
+}
+
+.historial-estado {
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: .82rem;
+}
+
+.historial-indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.historial-indicador {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.historial-indicador span,
+.historial-indicador small {
+    color: var(--gris);
+}
+
+.historial-indicador strong {
+    color: var(--azul);
+    font-size: 1.65rem;
+}
+
+.historial-progreso,
+.historial-grafica,
+.historial-tabla {
+    max-width: none;
+    padding: 1.2rem;
+}
+
+.historial-seccion-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.historial-seccion-titulo h2 {
+    margin: 0 0 .25rem;
+    color: var(--azul);
+    font-size: 1.1rem;
+}
+
+.historial-seccion-titulo > strong {
+    color: var(--azul);
+    font-size: 1.5rem;
+}
+
+.historial-barra {
+    height: 11px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e8edf3;
+}
+
+.historial-barra span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2c5282, #4f8bc9);
+}
+
+.historial-periodo-fila {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) 3fr 55px;
+    align-items: center;
+    gap: .8rem;
+    margin: .8rem 0;
+}
+
+.historial-periodo-fila > strong {
+    color: var(--azul);
+    text-align: right;
+}
+
+.historial-vacio,
+.historial-mensaje-vacio {
+    color: var(--gris);
+}
+
+.historial-mensaje-vacio {
+    max-width: none;
+    text-align: center;
+}
+
+.historial-tabla {
+    margin-top: 1rem;
+}
+
+.historial-tabla table {
+    min-width: 850px;
+}
+
+.historial-tabla td {
+    vertical-align: middle;
+}
+
+@media (max-width: 900px) {
+    .historial-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .historial-encabezado,
+    .historial-perfil {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .historial-busqueda-campos {
+        flex-direction: column;
+    }
+
+    .historial-busqueda-campos input {
+        max-width: none;
+    }
+
+    .historial-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .historial-periodo-fila {
+        grid-template-columns: 1fr 55px;
+    }
+
+    .historial-periodo-fila .historial-barra {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+}
