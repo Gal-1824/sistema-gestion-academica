@@ -1,0 +1,34 @@
+<section class="historial-perfil">
+  <div class="historial-perfil-datos">
+    <h2>{{ seccion.id_asignatura.nombre }} · Sección {{ seccion.codigo_seccion }}</h2>
+    <p>{{ seccion.id_docente.nombres }} {{ seccion.id_docente.apellidos }}</p>
+    <span>{{ periodo.nombre }} · {{ seccion.horario }} · {{ seccion.get_modalidad_display }}{% if seccion.aula %} · Aula {{ seccion.aula }}{% endif %}</span>
+  </div>
+</section>
+<section class="historial-indicadores">
+  <article class="historial-indicador"><span>Matriculados</span><strong>{{ total }}</strong></article>
+  <article class="historial-indicador"><span>Cupo máximo</span><strong>{{ seccion.cupo_maximo }}</strong></article>
+  <article class="historial-indicador"><span>Cupos disponibles</span><strong>{{ disponibles }}</strong></article>
+  <article class="historial-indicador"><span>Ocupación</span><strong>{{ ocupacion|floatformat:1 }} %</strong></article>
+</section>
+<section class="historial-progreso tarjeta">
+  <div class="historial-seccion-titulo">
+    <div><h2>Ocupación de la sección</h2><p>{{ total }} de {{ seccion.cupo_maximo }} cupos ocupados. Se excluyen los retiros.</p></div>
+  </div>
+  <div class="historial-barra"><span style="width:{{ barra }}%"></span></div>
+</section>
+<section class="historial-tabla tarjeta">
+  <div class="historial-seccion-titulo"><h2>Estudiantes matriculados</h2></div>
+  <div class="tabla-contenedor">
+    <table>
+      <thead><tr><th>Cuenta</th><th>Estudiante</th><th>Carrera</th><th>Estado de matrícula</th></tr></thead>
+      <tbody>
+        {% for m in filas %}
+          <tr><td>{{ m.id_estudiante.numero_cuenta }}</td>
+            <td>{{ m.id_estudiante.apellidos }}, {{ m.id_estudiante.nombres }}</td>
+            <td>{{ m.id_estudiante.id_carrera.nombre }}</td><td>{{ m.get_estado_display }}</td></tr>
+        {% empty %}<tr><td colspan="4">Esta sección aún no tiene estudiantes matriculados.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

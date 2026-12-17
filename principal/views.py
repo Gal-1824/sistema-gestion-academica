@@ -8,6 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.contrib.auth.hashers import make_password, check_password
+from . import reportes
 from .models import Usuarios
 from functools import wraps
 
@@ -348,7 +349,12 @@ def dashboard(request):
     return render(
         request,
         'dashboard.html',
-        {'secciones': SECCIONES, 'reportes': REPORTES},
+        {'secciones': SECCIONES, 'reportes': {
+            clave: titulo for clave, titulo in REPORTES.items()
+            if request.session.get('rol') == 'administrador'
+            or (clave == 'historial' and request.session.get('rol') == 'estudiante')
+            or (clave != 'historial' and request.session.get('rol') == 'docente')
+        }},
     )
 
 
@@ -511,11 +517,7 @@ def reporte(request, nombre):
     if nombre == 'historial':
         return historial_academico(request)
 
-    return render(
-        request,
-        'reporte.html',
-        {'titulo': REPORTES[nombre]},
-    )
+    return reportes.consultar(request, nombre, REPORTES[nombre])
 
 
 def historial_academico(request):

@@ -1,8 +1,64 @@
 {% extends 'base.html' %}
 {% block content %}
-<h1>{{ titulo }}</h1>
-<div class="tarjeta">
-  <p>Aquí se mostrará el reporte.</p>
-  <a class="btn gris" href="{% url 'dashboard' %}">Volver al panel</a>
-</div>
+<section class="historial-dashboard">
+  <div class="historial-encabezado">
+    <div>
+      <span class="historial-eyebrow">REPORTES ACADÉMICOS</span>
+      <h1>{{ titulo }}</h1>
+      <p>{% if lista %}Consulta la ocupación y la lista de estudiantes de una sección.{% else %}Compara las notas finales y los resultados por asignatura.{% endif %}</p>
+    </div>
+    <a class="btn gris" href="{% url 'dashboard' %}">Volver al panel</a>
+  </div>
+  <form class="historial-busqueda filtros-reporte" method="get">
+    <label>Período académico
+      <select name="periodo" required onchange="location.search='?periodo='+this.value">
+        <option value="">Selecciona un período</option>
+        {% for p in periodos %}
+          <option value="{{ p.pk }}" {% if p == periodo %}selected{% endif %}>{{ p.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if periodo %}
+    <label>Asignatura
+      <select name="asignatura" onchange="location.search='?periodo={{ periodo.pk }}&amp;asignatura='+this.value">
+        <option value="">Todas las asignaturas</option>
+        {% for a in materias %}
+          <option value="{{ a.pk }}" {% if a == materia %}selected{% endif %}>{{ a.codigo }} · {{ a.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if lista %}
+    <label>Sección
+      <select name="seccion" required>
+        <option value="">Selecciona una sección</option>
+        {% for s in opciones %}
+          <option value="{{ s.pk }}" {% if s == seccion %}selected{% endif %}>{{ s.codigo_seccion }} · {{ s.id_asignatura.nombre }} · {{ s.horario }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% else %}
+    <label>Carrera del estudiante
+      <select name="carrera">
+        <option value="">Todas las carreras</option>
+        {% for c in carreras %}
+          <option value="{{ c.pk }}" {% if c == carrera %}selected{% endif %}>{{ c.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    {% endif %}
+    <button class="btn" type="submit">Consultar</button>
+    {% if periodo %}<a href="{{ request.path }}">Limpiar</a>{% endif %}
+  </form>
+  {% if not periodo %}
+    <div class="tarjeta historial-vacio">{% if periodos %}Selecciona un período académico para comenzar.{% else %}No hay períodos disponibles.{% endif %}</div>
+  {% elif not materias %}
+    <div class="tarjeta historial-vacio">No hay secciones disponibles en este período.</div>
+  {% elif lista %}
+    {% if seccion %}{% include 'matriculados.html' %}
+    {% else %}<div class="tarjeta historial-vacio">Elige una sección y pulsa Consultar para ver la lista.</div>{% endif %}
+  {% else %}
+    {% include 'rendimiento.html' %}
+  {% endif %}
+</section>
 {% endblock %}
