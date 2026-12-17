@@ -1,0 +1,43 @@
+{% if resumen.total %}
+<section class="historial-indicadores">
+  <article class="historial-indicador"><span>Matrículas</span><strong>{{ resumen.total }}</strong><small>Sin retiros</small></article>
+  <article class="historial-indicador"><span>Aprobadas</span><strong>{{ resumen.aprobadas }}</strong><small>Según estado de matrícula</small></article>
+  <article class="historial-indicador"><span>Reprobadas</span><strong>{{ resumen.reprobadas }}</strong><small>Según estado de matrícula</small></article>
+  <article class="historial-indicador"><span>Promedio general</span><strong>{{ resumen.promedio|floatformat:2|default:"—" }}</strong><small>{{ resumen.notas }} notas finales</small></article>
+</section>
+<section class="historial-progreso tarjeta">
+  <div class="historial-seccion-titulo">
+    <div><h2>Resultados de {{ periodo.nombre }}</h2>
+      {% if resumen.barra != None %}
+        <p>{{ resumen.tasa|floatformat:1 }} % de aprobación y {{ resumen.rechazo|floatformat:1 }} % de reprobación entre las matrículas con resultado.</p>
+      {% else %}<p>Aún no hay matrículas con estado de aprobación o reprobación.</p>{% endif %}
+    </div>
+  </div>
+  {% if resumen.barra != None %}<div class="historial-barra"><span style="width:{{ resumen.barra }}%"></span></div>{% endif %}
+</section>
+<section class="historial-grafica tarjeta">
+  <div class="historial-seccion-titulo">
+    <div><h2>Promedio por asignatura</h2>
+      <p>{% if resumen.notas %}Nota más alta {{ resumen.maxima|floatformat:2 }} · Nota más baja {{ resumen.minima|floatformat:2 }}{% else %}Aún no hay notas finales registradas.{% endif %}</p>
+    </div>
+  </div>
+  {% for f in filas %}
+    <div class="historial-periodo-fila">
+      <span>{{ f.nombre }}</span>
+      <div class="historial-barra"><span style="width:{{ f.promedio|floatformat:'0u'|default:'0' }}%"></span></div>
+      <strong>{{ f.promedio|floatformat:1|default:"—" }}</strong>
+    </div>
+  {% endfor %}
+</section>
+<section class="historial-tabla tarjeta">
+  <div class="historial-seccion-titulo"><div><h2>Detalle por asignatura</h2><p>Cada matrícula cuenta una vez. Las notas pendientes se excluyen del promedio.</p></div></div>
+  <div class="tabla-contenedor">
+    <table>
+      <thead><tr><th>Asignatura</th><th>Matrículas</th><th>Aprobadas</th><th>Reprobadas</th><th>Promedio</th></tr></thead>
+      <tbody>{% for f in filas %}
+        <tr><td>{{ f.codigo }} · {{ f.nombre }}</td><td>{{ f.total }}</td><td>{{ f.aprobadas }}</td><td>{{ f.reprobadas }}</td><td>{{ f.promedio|floatformat:2|default:"—" }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+{% else %}<div class="tarjeta historial-vacio">No hay matrículas para esta selección.</div>{% endif %}

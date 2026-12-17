@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+
 {% block content %}
 <div class="encabezado">
   <h1>{{ titulo }}</h1>
@@ -8,48 +9,76 @@
 <form method="get" style="margin-bottom:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
   <input name="q" value="{{ q }}" placeholder="Buscar..." style="max-width:300px">
   <button class="btn" type="submit">Buscar</button>
-  {% if q %}<a class="btn gris" href="{% url 'lista' seccion %}">Limpiar</a>{% endif %}
+  {% if q %}
+    <a class="btn gris" href="{% url 'lista' seccion %}">Limpiar</a>
+  {% endif %}
 </form>
 
 <div class="tabla-contenedor">
   <table>
     <thead>
       <tr>
-        {% for c in columnas %}<th>{{ c }}</th>{% endfor %}
+        {% for c in columnas %}
+          <th>{{ c }}</th>
+        {% endfor %}
         <th>Acciones</th>
       </tr>
     </thead>
+
     <tbody>
       {% for f in filas %}
-      <tr>
-        {% for c in f.celdas %}<td>{{ c }}</td>{% endfor %}
-        <td>
-          <div class="acciones">
-            <a class="btn" href="{% url 'editar' seccion f.pk %}">Editar</a>
-            <form method="post" action="{% url 'baja' seccion f.pk %}"
-                  onsubmit="return confirm('¿Seguro que desea continuar?');">
-              {% csrf_token %}
-              <button type="submit" class="btn rojo">Quitar</button>
-            </form>
-          </div>
-        </td>
-      </tr>
+        <tr>
+          {% for c in f.celdas %}
+            <td>{{ c }}</td>
+          {% endfor %}
+
+          <td>
+            <div class="acciones">
+              <a class="btn" href="{% url 'editar' seccion f.pk %}">
+                Editar
+              </a>
+
+              <form
+                method="post"
+                action="{% url 'baja' seccion f.pk %}"
+                onsubmit="return confirm('¿Seguro que desea continuar?');"
+              >
+                {% csrf_token %}
+                <button type="submit" class="btn rojo">
+                  {% if seccion == 'estudiantes' or seccion == 'docentes' %}
+                    Desactivar
+                  {% else %}
+                    Quitar
+                  {% endif %}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
       {% empty %}
-      <tr><td colspan="{{ columnas|length|add:1 }}">No hay registros.</td></tr>
+        <tr>
+          <td colspan="{{ columnas|length|add:1 }}">No hay registros.</td>
+        </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 
 {% if page.has_other_pages %}
-<p style="margin-top:1rem;display:flex;gap:.8rem;align-items:center">
-  {% if page.has_previous %}
-    <a class="btn gris" href="?q={{ q }}&page={{ page.previous_page_number }}">« Anterior</a>
-  {% endif %}
-  Página {{ page.number }} de {{ page.paginator.num_pages }}
-  {% if page.has_next %}
-    <a class="btn gris" href="?q={{ q }}&page={{ page.next_page_number }}">Siguiente »</a>
-  {% endif %}
-</p>
+  <p style="margin-top:1rem;display:flex;gap:.8rem;align-items:center">
+    {% if page.has_previous %}
+      <a class="btn gris" href="?q={{ q }}&page={{ page.previous_page_number }}">
+        « Anterior
+      </a>
+    {% endif %}
+
+    Página {{ page.number }} de {{ page.paginator.num_pages }}
+
+    {% if page.has_next %}
+      <a class="btn gris" href="?q={{ q }}&page={{ page.next_page_number }}">
+        Siguiente »
+      </a>
+    {% endif %}
+  </p>
 {% endif %}
 {% endblock %}

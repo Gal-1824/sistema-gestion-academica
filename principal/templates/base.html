@@ -26,9 +26,13 @@
     <a href="{% url 'lista' 'matriculas' %}">Matrícula</a>
     <a href="{% url 'lista' 'calificaciones' %}">Calificaciones</a>
     <small>Reportes</small>
+    {% if request.session.rol == 'administrador' or request.session.rol == 'estudiante' %}
     <a href="{% url 'reporte' 'historial' %}">Historial del estudiante</a>
+    {% endif %}
+    {% if request.session.rol == 'administrador' or request.session.rol == 'docente' %}
     <a href="{% url 'reporte' 'matriculados' %}">Matriculados por sección</a>
     <a href="{% url 'reporte' 'rendimiento' %}">Rendimiento por período</a>
+    {% endif %}
 
     
     <div class="sidebar-usuario">
