@@ -1,0 +1,95 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="encabezado">
+    <div>
+        <h1>
+            {% if editando %}
+                Editar facultad
+            {% else %}
+                Nueva facultad
+            {% endif %}
+        </h1>
+        <p>
+            {% if editando %}
+                Modificá la información de la facultad seleccionada.
+            {% else %}
+                Ingresá la información para registrar una nueva facultad.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="tarjeta">
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="campo">
+            <label for="codigo">Código *</label>
+            <input
+                type="text"
+                id="codigo"
+                name="codigo"
+                maxlength="10"
+                placeholder="Ej. FING"
+                value="{{ facultad.codigo|default:'' }}"
+                required
+            >
+        </div>
+
+        <div class="campo">
+            <label for="nombre">Nombre de la facultad *</label>
+            <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                maxlength="100"
+                placeholder="Ej. Facultad de Ingeniería"
+                value="{{ facultad.nombre|default:'' }}"
+                required
+            >
+        </div>
+
+        <div class="campo">
+            <label for="decano">Decano</label>
+            <input
+                type="text"
+                id="decano"
+                name="decano"
+                maxlength="100"
+                placeholder="Nombre del decano"
+                value="{{ facultad.decano|default:'' }}"
+            >
+        </div>
+
+        <div class="campo">
+            <label for="descripcion">Descripción</label>
+            <textarea
+                id="descripcion"
+                name="descripcion"
+                rows="4"
+                placeholder="Descripción de la facultad..."
+            >{{ facultad.descripcion|default:'' }}</textarea>
+        </div>
+
+        <p class="texto-ayuda">* Los campos marcados son obligatorios.</p>
+
+        <div class="acciones">
+            <button type="submit" class="btn">
+                {% if editando %}
+                    Guardar cambios
+                {% else %}
+                    Registrar facultad
+                {% endif %}
+            </button>
+
+            <a href="{% url 'facultades_lista' %}" class="btn gris">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
